@@ -1,4 +1,4 @@
-const CACHE = 'mm-familia-v1';
+const CACHE = 'mm-familia-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', e => {
