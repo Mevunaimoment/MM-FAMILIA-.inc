@@ -113,6 +113,7 @@ video{width:100%;height:175px;background:#000;border-radius:8px;border:1px solid
   <button id="n-vids" onclick="showTab('vids')">🎬 3 Screens</button>
   <button id="n-dj" onclick="showTab('dj')">🎵 DJ &amp; Pass</button>
 </nav>
+
 <script>
 const FB = 'https://' + 'mm-hotels-club-default-rtdb.europe-west1.firebasedatabase.app/mmcc_e2ee/1325/';
 const devId = localStorage.getItem('mm_dev') || ('d_' + Math.random().toString(36).slice(2, 8));
@@ -136,13 +137,13 @@ function saveMedia(key, file) {
 function restoreAll() {
   if (!db) return;
   const st = db.transaction('store', 'readonly').objectStore('store');
-  ['v0', 'v1', 'v2', 'dj', 'introAud', 'wp'].forEach(k => {
+  new Array('v0', 'v1', 'v2', 'dj', 'introAud', 'wp').forEach(k => {
     st.get(k).onsuccess = e => {
       const rec = e.target.result; if (!rec) return;
-      const url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type }));
+      const url = URL.createObjectURL(new Blob(new Array(rec.buf), { type: rec.type }));
       if (k === 'wp') {
-        document.body.style.background = `linear-gradient(rgba(3,19,13,0.72),rgba(3,19,13,0.88)),url(${url}) center/cover fixed`;
-        document.getElementById('intro').style.backgroundImage = `linear-gradient(rgba(3,19,13,0.55),rgba(3,19,13,0.75)),url(${url})`;
+        document.body.style.background = 'linear-gradient(rgba(3,19,13,0.72),rgba(3,19,13,0.88)),url(' + url + ') center/cover fixed';
+        document.getElementById('intro').style.backgroundImage = 'linear-gradient(rgba(3,19,13,0.55),rgba(3,19,13,0.75)),url(' + url + ')';
       } else if (k === 'dj') document.getElementById('djAud').src = url;
       else if (k === 'introAud') document.getElementById('introAud').src = url;
       else document.getElementById(k).src = url;
@@ -164,7 +165,7 @@ function unlock() {
   document.getElementById('introAud').play().catch(() => {});
   introTimer = setInterval(() => {
     s--;
-    document.getElementById('secTxt').textContent = `Entering Suite in ${s}s...`;
+    document.getElementById('secTxt').textContent = 'Entering Suite in ' + s + 's...';
     if (s <= 0) closeIntro();
   }, 1000);
   connectChat(); drawPass();
@@ -175,7 +176,7 @@ document.getElementById('skipBtn').onclick = closeIntro;
 document.getElementById('introAudIn').onchange = e => saveMedia('introAud', e.target.files.item(0));
 document.getElementById('wpIn').onchange = e => saveMedia('wp', e.target.files.item(0));
 document.getElementById('wpIn2').onchange = e => saveMedia('wp', e.target.files.item(0));
-document.getElementById('play3Btn').onclick = () => ['v0','v1','v2'].forEach((id,i) => { const v = document.getElementById(id); if(v.src){ v.muted = i>0; v.play().catch(()=>{}); }});
+document.getElementById('play3Btn').onclick = () => new Array('v0','v1','v2').forEach((id,i) => { const v = document.getElementById(id); if(v.src){ v.muted = i>0; v.play().catch(()=>{}); }});
 
 function showTab(id) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -184,16 +185,22 @@ function showTab(id) {
   document.getElementById('n-' + id).classList.add('active');
 }
 
-const zones = [['ISRAEL','Asia/Jerusalem'],['MEXICO','America/Mexico_City'],['CHICAGO','America/Chicago'],['RUSSIA','Europe/Moscow'],['COLOMBIA','America/Bogota']];
+const zones = new Array(
+  new Array('ISRAEL','Asia/Jerusalem'),
+  new Array('MEXICO','America/Mexico_City'),
+  new Array('CHICAGO','America/Chicago'),
+  new Array('RUSSIA','Europe/Moscow'),
+  new Array('COLOMBIA','America/Bogota')
+);
 setInterval(() => {
   const n = new Date();
-  document.getElementById('clocks').innerHTML = zones.map(([c,z]) => `<span><b>${c}</b> ${n.toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'})}</span>`).join('');
+  document.getElementById('clocks').innerHTML = zones.map(z => '<span><b>' + z.at(0) + '</b> ' + n.toLocaleTimeString('en-GB',{timeZone:z.at(1),hour:'2-digit',minute:'2-digit'}) + '</span>').join('');
 }, 1000);
 
 async function getKey() {
   const enc = new TextEncoder();
-  const base = await crypto.subtle.importKey('raw', enc.encode('1325:MM-FAMILIA-2026'), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('MM-FAMILIA-SALT'), iterations: 100000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const base = await crypto.subtle.importKey('raw', enc.encode('1325:MM-FAMILIA-2026'), 'PBKDF2', false, new Array('deriveKey'));
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('MM-FAMILIA-SALT'), iterations: 100000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, new Array('encrypt', 'decrypt'));
 }
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -202,20 +209,20 @@ async function sendMsg(payload) {
   const room = document.getElementById('roomSel').value;
   const who = document.getElementById('nameIn').value.trim() || 'FAMILIA VIP';
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   const data = new TextEncoder().encode(JSON.stringify({ ...payload, who, dev: devId, time }));
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await getKey(), data);
-  fetch(`${FB}${room}/msgs/m_${Date.now()}.json`, { method: 'PUT', body: JSON.stringify({ iv: b64(iv), ct: b64(ct) }) });
+  fetch(FB + room + '/msgs/m_' + Date.now() + '.json', { method: 'PUT', body: JSON.stringify({ iv: b64(iv), ct: b64(ct) }) });
 }
 
 function connectChat() {
   if (stream) stream.close();
   const box = document.getElementById('msgs'); box.innerHTML = '';
   const room = document.getElementById('roomSel').value;
-  stream = new EventSource(`${FB}${room}/msgs.json`);
+  stream = new EventSource(FB + room + '/msgs.json');
   stream.addEventListener('put', async ev => {
     const pkt = JSON.parse(ev.data); if (!pkt.data) return;
-    const entries = pkt.path === '/' ? Object.values(pkt.data) : [pkt.data];
+    const entries = pkt.path === '/' ? Object.values(pkt.data) : new Array(pkt.data);
     for (const item of entries) {
       if (!item || !item.iv) continue;
       try {
