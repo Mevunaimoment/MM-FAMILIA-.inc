@@ -1,5 +1,5 @@
 const CACHE = 'mm-familia-v2';
-const FILES = ['./', './index.html', './manifest.json', './icon-512.png'];
+const FILES = ['./', './index.html', './manifest.json', './familia-chat.js', './icon-512.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
