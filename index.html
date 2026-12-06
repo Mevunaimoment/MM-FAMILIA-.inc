@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>MM' FAMILIA .INC</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="/icon-512.png" />
+<link rel="apple-touch-icon" href="/icon-512.png" />
+<meta name="theme-color" content="#03130d" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#03130d;color:#fbf7ee;font-family:Georgia,serif;min-height:100vh;display:flex;flex-direction:column;padding-bottom:66px}
+header{background:linear-gradient(135deg,#020e09,#072419 60%,#2b050c);border-bottom:1.5px solid #d4af37;padding:12px;text-align:center}
+header h1{color:#fae696;font-size:1.15rem;letter-spacing:1.5px}
+#clocks{background:#020e09;border-bottom:1px solid rgba(212,175,55,0.4);color:#cbbd99;font-size:0.68rem;padding:5px 10px;display:flex;gap:14px;overflow-x:auto;justify-content:center}
+#clocks b{color:#fae696}
+#lock,#intro{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at top,#0a3324,#03130d 78%);background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#intro{display:none;z-index:9998}
+.crest{width:96px;height:96px;border-radius:50%;border:2px solid #d4af37;background:radial-gradient(circle,#660d1e,#2b050c);display:flex;align-items:center;justify-content:center;color:#fae696;font-weight:bold;font-size:1.35rem;margin-bottom:14px;box-shadow:0 0 28px rgba(212,175,55,0.4)}
+.box{background:rgba(7,36,25,0.92);border:1.5px solid #d4af37;border-radius:14px;padding:14px;margin:12px auto;max-width:780px;width:94%}
+.btn{background:#660d1e;border:1px solid #d4af37;color:#fae696;border-radius:999px;padding:7px 14px;font-family:Georgia,serif;font-size:0.78rem;cursor:pointer;display:inline-block}
+.btn.gold{background:#d4af37;color:#04150e;font-weight:bold}
+.inp{width:100%;padding:9px 12px;border-radius:10px;border:1px solid #d4af37;background:#020e09;color:#fbf7ee;font-family:Georgia,serif;font-size:0.84rem;margin-top:6px}
+.tab{display:none;flex:1}.tab.active{display:flex;flex-direction:column}
+nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#020e09;border-top:1.5px solid #d4af37;display:flex;justify-content:space-around;align-items:center;z-index:999}
+nav button{background:none;border:none;color:#cbbd99;font-family:Georgia,serif;font-size:0.74rem;padding:6px 10px;border-radius:999px;cursor:pointer}
+nav button.active{background:#d4af37;color:#04150e;font-weight:bold}
+#tab-chat{height:calc(100vh - 130px);max-width:900px;width:100%;margin:0 auto}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(rgba(212,175,55,0.1) 1px,transparent 1px);background-size:18px 18px}
+.b{max-width:80%;padding:8px 11px;border-radius:12px;font-size:0.85rem;word-break:break-word}
+.me{align-self:flex-end;background:linear-gradient(135deg,#660d1e,#3b0711);border:1px solid #d4af37}
+.th{align-self:flex-start;background:#072419;border:1px solid rgba(212,175,55,0.55)}
+.bar{background:#020e09;border-top:1px solid #d4af37;padding:8px;display:flex;gap:6px;align-items:center}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+video{width:100%;height:175px;background:#000;border-radius:8px;border:1px solid #d4af37;object-fit:cover}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="crest">MM'</div>
+  <h2 style="color:#fae696;">MM' FAMILIA .INC</h2>
+  <p style="color:#cbbd99;font-size:0.78rem;margin:6px 0 12px;">Enter Familia PIN (1325)</p>
+  <input id="pinIn" type="password" maxlength="4" placeholder="••••" class="inp" style="max-width:150px;text-align:center;font-size:1.3rem;letter-spacing:8px;" />
+  <button id="goBtn" class="btn gold" style="margin-top:12px;padding:10px 26px;">Enter Familia Suite ➔</button>
+</div>
+
+<div id="intro">
+  <div class="crest">MM'</div>
+  <h2 style="color:#fae696;letter-spacing:1.5px;">WELCOME TO MM' FAMILIA .INC</h2>
+  <div id="secTxt" style="color:#fae696;margin:10px 0;font-weight:bold;">Entering Suite in 19s...</div>
+  <audio id="introAud"></audio>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+    <label class="btn">🎵 Swap Intro Audio<input id="introAudIn" type="file" accept="audio/*" hidden /></label>
+    <label class="btn">🖼️ Swap HQ Wallpaper<input id="wpIn" type="file" accept="image/*" hidden /></label>
+    <button id="skipBtn" class="btn gold">Enter Now ➔</button>
+  </div>
+</div>
+
+<header><h1>MM' FAMILIA .INC</h1></header>
+<div id="clocks"></div>
+
+<section id="tab-chat" class="tab active">
+  <div style="background:#020e09;padding:8px 12px;border-bottom:1px solid #d4af37;display:flex;gap:6px;align-items:center;">
+    <select id="roomSel" class="inp" style="margin:0;padding:6px;flex:1;">
+      <option value="Familia-Main">👑 La Familia Lounge</option>
+      <option value="Familia-Celebration">🥂 Celebration &amp; Dinner</option>
+      <option value="Familia-Music">🎶 DJ &amp; Dance Floor</option>
+      <option value="Familia-Travel">✈️ Flights &amp; Arrivals</option>
+    </select>
+    <input id="nameIn" class="inp" style="margin:0;padding:6px;width:130px;" value="FAMILIA VIP" placeholder="Your Name" />
+  </div>
+  <div id="msgs" class="msgs"></div>
+  <div class="bar">
+    <label class="btn" style="padding:6px 10px;">📷<input id="imgIn" type="file" accept="image/*" hidden /></label>
+    <input id="txtIn" class="inp" style="margin:0;flex:1;border-radius:20px;" placeholder="Encrypted message..." />
+    <button id="sendBtn" class="btn gold">➤</button>
+  </div>
+</section>
+
+<section id="tab-vids" class="tab">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <h3 style="color:#fae696;">🎬 3 HQ Video Screens</h3>
+      <div style="display:flex;gap:6px;">
+        <button id="play3Btn" class="btn gold">▶ Play All 3</button>
+        <label class="btn">🖼️ HQ Wallpaper<input id="wpIn2" type="file" accept="image/*" hidden /></label>
+      </div>
+    </div>
+    <div class="vgrid">
+      <div><video id="v0" controls playsinline></video><label class="btn gold" style="width:100%;text-align:center;margin-top:4px;">📁 Load Screen 1<input type="file" accept="video/*" onchange="saveMedia('v0',this.files.item(0))" hidden /></label></div>
+      <div><video id="v1" controls playsinline></video><label class="btn gold" style="width:100%;text-align:center;margin-top:4px;">📁 Load Screen 2<input type="file" accept="video/*" onchange="saveMedia('v1',this.files.item(0))" hidden /></label></div>
+      <div><video id="v2" controls playsinline></video><label class="btn gold" style="width:100%;text-align:center;margin-top:4px;">📁 Load Screen 3<input type="file" accept="video/*" onchange="saveMedia('v2',this.files.item(0))" hidden /></label></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-dj" class="tab">
+  <div class="box">
+    <h3 style="color:#fae696;">🎵 Offline Familia DJ &amp; Pass</h3>
+    <label class="btn gold" style="margin-top:8px;">🎵 Load Familia MP3<input type="file" accept="audio/*" onchange="saveMedia('dj',this.files.item(0))" hidden /></label>
+    <audio id="djAud" controls style="width:100%;margin-top:8px;"></audio>
+    <hr style="border:0;border-top:1px solid rgba(212,175,55,0.3);margin:14px 0;" />
+    <input id="guestIn" class="inp" value="SOVEREIGN FAMILIA MEMBER" />
+    <canvas id="cvs" width="420" height="190" style="width:100%;border-radius:10px;border:1px solid #d4af37;margin-top:8px;"></canvas>
+    <button id="dlPass" class="btn gold" style="width:100%;margin-top:8px;">⬇ Save VIP Familia Pass</button>
+  </div>
+</section>
+
+<nav>
+  <button id="n-chat" class="active" onclick="showTab('chat')">💬 Chat</button>
+  <button id="n-vids" onclick="showTab('vids')">🎬 3 Screens</button>
+  <button id="n-dj" onclick="showTab('dj')">🎵 DJ &amp; Pass</button>
+</nav>
+
+<script>
+const FB = 'https://' + 'mm-hotels-club-default-rtdb.europe-west1.firebasedatabase.app/mmcc_e2ee/1325/';
+const devId = localStorage.getItem('mm_dev') || ('d_' + Math.random().toString(36).slice(2, 8));
+localStorage.setItem('mm_dev', devId);
+let db = null, stream = null, introTimer = null;
+
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+const req = indexedDB.open('MMFamiliaDB', 1);
+req.onupgradeneeded = e => e.target.result.createObjectStore('store');
+req.onsuccess = e => { db = e.target.result; restoreAll(); };
+
+function saveMedia(key, file) {
+  if (!file || !db) return;
+  file.arrayBuffer().then(buf => {
+    const tx = db.transaction('store', 'readwrite');
+    tx.objectStore('store').put({ buf, type: file.type }, key);
+    tx.oncomplete = restoreAll;
+  });
+}
+
+function restoreAll() {
+  if (!db) return;
+  const st = db.transaction('store', 'readonly').objectStore('store');
+  ['v0', 'v1', 'v2', 'dj', 'introAud', 'wp'].forEach(k => {
+    st.get(k).onsuccess = e => {
+      const rec = e.target.result; if (!rec) return;
+      const url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type }));
+      if (k === 'wp') {
+        document.body.style.background = `linear-gradient(rgba(3,19,13,0.72),rgba(3,19,13,0.88)),url(${url}) center/cover fixed`;
+        document.getElementById('intro').style.backgroundImage = `linear-gradient(rgba(3,19,13,0.55),rgba(3,19,13,0.75)),url(${url})`;
+      } else if (k === 'dj') document.getElementById('djAud').src = url;
+      else if (k === 'introAud') document.getElementById('introAud').src = url;
+      else document.getElementById(k).src = url;
+    };
+  });
+}
+
+function closeIntro() {
+  clearInterval(introTimer);
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('introAud').pause();
+}
+
+function unlock() {
+  if (document.getElementById('pinIn').value.trim() !== '1325') return alert('PIN is 1325');
