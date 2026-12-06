@@ -113,7 +113,6 @@ video{width:100%;height:175px;background:#000;border-radius:8px;border:1px solid
   <button id="n-vids" onclick="showTab('vids')">🎬 3 Screens</button>
   <button id="n-dj" onclick="showTab('dj')">🎵 DJ &amp; Pass</button>
 </nav>
-
 <script>
 const FB = 'https://' + 'mm-hotels-club-default-rtdb.europe-west1.firebasedatabase.app/mmcc_e2ee/1325/';
 const devId = localStorage.getItem('mm_dev') || ('d_' + Math.random().toString(36).slice(2, 8));
@@ -159,3 +158,114 @@ function closeIntro() {
 
 function unlock() {
   if (document.getElementById('pinIn').value.trim() !== '1325') return alert('PIN is 1325');
+  document.getElementById('lock').style.display = 'none';
+  let s = 19;
+  document.getElementById('intro').style.display = 'flex';
+  document.getElementById('introAud').play().catch(() => {});
+  introTimer = setInterval(() => {
+    s--;
+    document.getElementById('secTxt').textContent = `Entering Suite in ${s}s...`;
+    if (s <= 0) closeIntro();
+  }, 1000);
+  connectChat(); drawPass();
+}
+document.getElementById('goBtn').onclick = unlock;
+document.getElementById('pinIn').onkeydown = e => e.key === 'Enter' && unlock();
+document.getElementById('skipBtn').onclick = closeIntro;
+document.getElementById('introAudIn').onchange = e => saveMedia('introAud', e.target.files.item(0));
+document.getElementById('wpIn').onchange = e => saveMedia('wp', e.target.files.item(0));
+document.getElementById('wpIn2').onchange = e => saveMedia('wp', e.target.files.item(0));
+document.getElementById('play3Btn').onclick = () => ['v0','v1','v2'].forEach((id,i) => { const v = document.getElementById(id); if(v.src){ v.muted = i>0; v.play().catch(()=>{}); }});
+
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('n-' + id).classList.add('active');
+}
+
+const zones = [['ISRAEL','Asia/Jerusalem'],['MEXICO','America/Mexico_City'],['CHICAGO','America/Chicago'],['RUSSIA','Europe/Moscow'],['COLOMBIA','America/Bogota']];
+setInterval(() => {
+  const n = new Date();
+  document.getElementById('clocks').innerHTML = zones.map(([c,z]) => `<span><b>${c}</b> ${n.toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'})}</span>`).join('');
+}, 1000);
+
+async function getKey() {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode('1325:MM-FAMILIA-2026'), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('MM-FAMILIA-SALT'), iterations: 100000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function sendMsg(payload) {
+  const room = document.getElementById('roomSel').value;
+  const who = document.getElementById('nameIn').value.trim() || 'FAMILIA VIP';
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const data = new TextEncoder().encode(JSON.stringify({ ...payload, who, dev: devId, time }));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await getKey(), data);
+  fetch(`${FB}${room}/msgs/m_${Date.now()}.json`, { method: 'PUT', body: JSON.stringify({ iv: b64(iv), ct: b64(ct) }) });
+}
+
+function connectChat() {
+  if (stream) stream.close();
+  const box = document.getElementById('msgs'); box.innerHTML = '';
+  const room = document.getElementById('roomSel').value;
+  stream = new EventSource(`${FB}${room}/msgs.json`);
+  stream.addEventListener('put', async ev => {
+    const pkt = JSON.parse(ev.data); if (!pkt.data) return;
+    const entries = pkt.path === '/' ? Object.values(pkt.data) : [pkt.data];
+    for (const item of entries) {
+      if (!item || !item.iv) continue;
+      try {
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(item.iv) }, await getKey(), unb64(item.ct));
+        const m = JSON.parse(new TextDecoder().decode(pt));
+        const div = document.createElement('div');
+        div.className = 'b ' + (m.dev === devId ? 'me' : 'th');
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'font-size:0.68rem;color:#fae696;font-weight:bold;';
+        hdr.textContent = m.who + ' · ' + m.time;
+        div.appendChild(hdr);
+        if (m.text) { const t = document.createElement('div'); t.textContent = m.text; div.appendChild(t); }
+        if (m.img) { const im = document.createElement('img'); im.src = m.img; im.style.cssText = 'max-width:100%;border-radius:8px;margin-top:5px;display:block;'; div.appendChild(im); }
+        box.appendChild(div); box.scrollTop = box.scrollHeight;
+      } catch (e) {}
+    }
+  });
+}
+document.getElementById('roomSel').onchange = connectChat;
+document.getElementById('sendBtn').onclick = () => { const i = document.getElementById('txtIn'); if (i.value.trim()) { sendMsg({ text: i.value.trim() }); i.value = ''; } };
+document.getElementById('txtIn').onkeydown = e => e.key === 'Enter' && document.getElementById('sendBtn').click();
+document.getElementById('imgIn').onchange = e => {
+  const f = e.target.files.item(0); if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      sendMsg({ img: c.toDataURL('image/jpeg', 0.8) });
+    };
+    im.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+};
+
+function drawPass() {
+  const c = document.getElementById('cvs'), ctx = c.getContext('2d');
+  ctx.fillStyle = '#041710'; ctx.fillRect(0, 0, 420, 190);
+  ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 404, 174);
+  ctx.fillStyle = '#fae696'; ctx.font = 'bold 16px Georgia'; ctx.fillText("MM' FAMILIA .INC", 22, 44);
+  ctx.fillStyle = '#fbf7ee'; ctx.font = '14px Georgia'; ctx.fillText(document.getElementById('guestIn').value.toUpperCase(), 22, 88);
+  ctx.fillStyle = '#cbbd99'; ctx.font = '12px Georgia'; ctx.fillText('VIP FAMILIA ACCESS · PIN 1325', 22, 155);
+}
+document.getElementById('guestIn').oninput = drawPass;
+document.getElementById('dlPass').onclick = () => { const a = document.createElement('a'); a.download = 'MM-Familia-Pass.png'; a.href = document.getElementById('cvs').toDataURL(); a.click(); };
+
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+</script>
+</body>
+</html>
+
+  
