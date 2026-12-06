@@ -42,8 +42,8 @@ video{width:100%;height:175px;background:#000;border-radius:8px;border:1px solid
   <div class="crest">MM'</div>
   <h2 style="color:#fae696;">MM' FAMILIA .INC</h2>
   <p style="color:#cbbd99;font-size:0.78rem;margin:6px 0 12px;">Enter Familia PIN (1325)</p>
-  <input id="pinIn" type="password" maxlength="4" placeholder="••••" class="inp" style="max-width:150px;text-align:center;font-size:1.3rem;letter-spacing:8px;" />
-  <button id="goBtn" class="btn gold" style="margin-top:12px;padding:10px 26px;">Enter Familia Suite ➔</button>
+  <input id="pinIn" type="password" maxlength="4" placeholder="••••" class="inp" style="max-width:150px;text-align:center;font-size:1.3rem;letter-spacing:8px;" onkeydown="if(event.key==='Enter')unlock()" />
+  <button id="goBtn" onclick="unlock()" class="btn gold" style="margin-top:12px;padding:10px 26px;">Enter Familia Suite ➔</button>
 </div>
 
 <div id="intro">
@@ -54,7 +54,7 @@ video{width:100%;height:175px;background:#000;border-radius:8px;border:1px solid
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
     <label class="btn">🎵 Swap Intro Audio<input id="introAudIn" type="file" accept="audio/*" hidden /></label>
     <label class="btn">🖼️ Swap HQ Wallpaper<input id="wpIn" type="file" accept="image/*" hidden /></label>
-    <button id="skipBtn" class="btn gold">Enter Now ➔</button>
+    <button id="skipBtn" onclick="closeIntro()" class="btn gold">Enter Now ➔</button>
   </div>
 </div>
 
@@ -170,9 +170,7 @@ function unlock() {
   }, 1000);
   connectChat(); drawPass();
 }
-document.getElementById('goBtn').onclick = unlock;
-document.getElementById('pinIn').onkeydown = e => e.key === 'Enter' && unlock();
-document.getElementById('skipBtn').onclick = closeIntro;
+
 document.getElementById('introAudIn').onchange = e => saveMedia('introAud', e.target.files.item(0));
 document.getElementById('wpIn').onchange = e => saveMedia('wp', e.target.files.item(0));
 document.getElementById('wpIn2').onchange = e => saveMedia('wp', e.target.files.item(0));
@@ -258,6 +256,7 @@ document.getElementById('imgIn').onchange = e => {
   };
   r.readAsDataURL(f);
 };
+
 function drawPass() {
   const c = document.getElementById('cvs'), ctx = c.getContext('2d');
   ctx.fillStyle = '#041710'; ctx.fillRect(0, 0, 420, 190);
